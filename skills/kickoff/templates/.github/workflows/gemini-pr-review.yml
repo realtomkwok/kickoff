@@ -1,0 +1,35 @@
+name: Gemini PR Reviewer
+on:
+  pull_request:
+    types: [opened, synchronize]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    if: >
+      github.event_name == 'pull_request' ||
+      (github.event.issue.pull_request &&
+       contains(github.event.comment.body, '/gemini-review') &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: google-github-actions/run-gemini-cli@v0
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          settings: |
+            {
+              "model": "gemini-3.8-flash"
+            }
+          prompt: |
+            Review the git diff between ${{ github.event.pull_request.base.sha || 'origin/main' }} and HEAD.
+            Focus strictly on logic bugs, security flaws, missing error handling, and performance regressions.
+            Post a concise, actionable summary comment on the pull request using the GitHub CLI (gh).

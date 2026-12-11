@@ -1,0 +1,14 @@
+{
+  "name": "kickoff",
+  "description": "The kickoff skill: start new projects with a PRD, a tracker project and a documented repo.",
+  "owner": {
+    "name": "Tom Kwok"
+  },
+  "plugins": [
+    {
+      "name": "kickoff",
+      "source": "./",
+      "description": "Start a new project the standard way: a PRD, a tracker project with issues, and a documented repo layout."
+    }
+  ]
+}
